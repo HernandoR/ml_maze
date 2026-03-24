@@ -213,12 +213,12 @@ def run_inference_from_checkpoint(
 def main():
     # This main function is just for quick manual testing and demonstration.
 
-    grid = generate_maze(8, wall_prob=0.2, seed=42)
+    grid = generate_maze(8, wall_prob=0.2, seed=42, max_retry=1000)
     checkpoint_path = Path("output/checkpoints/best_policy.pt")
     result = run_inference_from_checkpoint(
         checkpoint_path=checkpoint_path,
         grid=grid,
-        max_steps=20,
+        max_steps=2000,
         device="cpu",
     )
     print(result)
