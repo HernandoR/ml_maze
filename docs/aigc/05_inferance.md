@@ -1,4 +1,4 @@
-# Phase 5: Inference and Trajectory Visualization Plan
+# Phase 5: Inference and Trajectory Visualization
 
 ## Objective
 
@@ -11,30 +11,21 @@ Add an inference script that:
 - Produces a full trajectory line until success/failure
 - Visualizes the trajectory result
 
-## Scope
+## Implemented Components
 
-In this phase we will implement:
-
-1. A standalone script: `scripts/infer_policy.py`
-2. Grid parsing from file/string input
-3. Step-by-step policy inference loop
-4. Trajectory text output and visualization artifact
-5. Basic tests for inference behavior
-
-Out of scope:
-
-- UI/web visualization
-- Beam search or lookahead planning
-- Re-training model in this phase
+1. Script: `scripts/infer_policy.py`
+2. Core module: `src/ml_maze/inference.py`
+3. Tests: `tests/test_inference.py`
 
 ## Input/Output Contract
 
-### Input
+### CLI Input
 
 - `--checkpoint`: trained model file path
 - `--grid-file`: path to a grid json/txt
 - Optional: `--max-steps` (default `N*N*4`)
 - Optional: `--device` (`cpu`/`cuda`)
+- Optional: `--output-dir` (default `output/inference`)
 
 Grid format constraints:
 
@@ -48,6 +39,7 @@ Grid format constraints:
 - Status: `reached_goal` / `blocked` / `loop_detected` / `max_steps_exceeded`
 - Visualization file in `output/inference/`:
   - overlay with start `S`, goal `G`, path `*`, wall `#`, free `.`
+- JSON file with `status`, `reached_goal`, `num_steps`, `trajectory`
 
 ## Inference Algorithm
 
@@ -77,9 +69,9 @@ Grid format constraints:
 
 - mark `max_steps_exceeded`.
 
-## Visualization Plan
+## Visualization
 
-Generate plain text artifact:
+Text artifact includes:
 
 - Header: checkpoint, status, steps
 - Trajectory line: `[(0,0)->(0,1)->...]`
@@ -98,20 +90,22 @@ Optional secondary output:
   - `num_steps`
   - `reached_goal`
 
-## Suggested Functions
+## Implemented Functions
 
+- `validate_grid(grid) -> int`
 - `load_grid(path) -> torch.Tensor`
-- `infer_trajectory(model, grid, max_steps) -> InferenceResult`
-- `render_trajectory(grid, trajectory, output_path, status) -> None`
+- `infer_trajectory(model, grid, max_steps, device) -> InferenceResult`
+- `run_inference_from_checkpoint(checkpoint_path, grid, max_steps, device) -> InferenceResult`
+- `render_trajectory(grid, result, output_path, checkpoint_path) -> None`
 - `save_inference_json(result, output_path) -> None`
 
-## Test Plan
+## Test Coverage
 
-1. Valid simple open grid should reach goal.
-2. Wall in front should produce `blocked`.
-3. Oscillation policy should produce `loop_detected`.
-4. Invalid grid input should raise clear error.
-5. Visualization file should be created and contain status + trajectory.
+1. Open grid reaches goal.
+2. Predicted move into wall yields `blocked`.
+3. Oscillating policy yields `loop_detected`.
+4. Invalid grid values fail validation.
+5. Visualization and JSON artifacts are generated.
 
 ## CLI Example
 
@@ -120,7 +114,8 @@ uv run python scripts/infer_policy.py \
   --checkpoint output/checkpoints/best_policy.pt \
   --grid-file output/inference/sample_grid.json \
   --max-steps 128 \
-  --device cpu
+  --device cpu \
+  --output-dir output/inference
 ```
 
 ## Acceptance Criteria
@@ -128,4 +123,5 @@ uv run python scripts/infer_policy.py \
 - Script runs end-to-end from checkpoint + grid input.
 - Trajectory is deterministic for fixed model/grid.
 - Visualization artifact is generated.
+- JSON and text outputs are both generated.
 - Tests for major failure modes pass.

@@ -1,4 +1,4 @@
-# Phase 5: Validation and Runbook
+# Phase 6: Validation and Runbook
 
 ## Quality Gates
 
@@ -16,6 +16,7 @@ Run in this order:
 - Dijkstra solver returns deterministic next step
 - Dataset labels are consistent with solver
 - Training script finishes and saves checkpoint
+- Inference script outputs trajectory and visualization artifacts
 - Metrics/logs are produced
 
 ## Minimal Execution Example
@@ -35,6 +36,11 @@ uv run python scripts/validate_policy.py \
   --num-mazes 200 \
   --seed 42 \
   --split test
+
+uv run python scripts/infer_policy.py \
+  --checkpoint output/checkpoints/best_policy.pt \
+  --grid-file output/inference/sample_grid.json \
+  --device cpu
 ```
 
 Expected validation output fields:
@@ -44,6 +50,14 @@ Expected validation output fields:
 - `acc`
 - `samples`
 - `checkpoint`
+
+Expected inference output fields:
+
+- `status`
+- `steps`
+- `trajectory`
+- `text`
+- `json`
 
 ## Debug Playbook
 
@@ -69,6 +83,12 @@ Expected validation output fields:
 - verify checkpoint path exists
 - verify model architecture matches checkpoint metadata (`n`)
 - rerun train script with the same project code version
+
+5. If inference trajectory is invalid:
+
+- verify grid format is square and 0/1 encoded
+- verify start `(0,0)` and goal `(N-1,N-1)` are free
+- verify checkpoint and grid size match (`n`)
 
 ## Definition of Done
 

@@ -21,7 +21,8 @@ Confirmed specs:
 2. Dijkstra next-step solver from any valid position
 3. Dataset/label builder from solver
 4. Customizable training loop (default CNN)
-5. Tests + quality checks
+5. Inference script for trajectory rollout + visualization
+6. Tests + quality checks
 
 ## Suggested Package Layout
 
@@ -30,9 +31,11 @@ Confirmed specs:
 - src/ml_maze/dataset_builder.py
 - src/ml_maze/models/cnn_policy.py
 - src/ml_maze/models/mlp_policy.py
+- src/ml_maze/inference.py
 - src/ml_maze/train_loop.py
 - scripts/train_policy.py
 - scripts/validate_policy.py
+- scripts/infer_policy.py
 - tests/test_maze_generator.py
 - tests/test_solver_dijkstra.py
 - tests/test_dataset_builder.py
@@ -60,8 +63,8 @@ Single sample fields:
 2. Implement Dijkstra next-step + tests
 3. Implement dataset builder + tests
 4. Implement model + train loop + smoke test
-5. Add standalone validation script and run smoke validation
-6. Run check and test gates
+5. Implement inference script and trajectory visualization
+6. Run validation script and quality gates
 
 ## Commands
 
