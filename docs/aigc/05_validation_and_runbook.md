@@ -28,7 +28,22 @@ uv run python scripts/train_policy.py \
   --batch-size 64 \
   --lr 1e-3 \
   --seed 42
+
+uv run python scripts/validate_policy.py \
+  --checkpoint output/checkpoints/best_policy.pt \
+  --n 8 \
+  --num-mazes 200 \
+  --seed 42 \
+  --split test
 ```
+
+Expected validation output fields:
+
+- `split`
+- `loss`
+- `acc`
+- `samples`
+- `checkpoint`
 
 ## Debug Playbook
 
@@ -48,6 +63,12 @@ uv run python scripts/train_policy.py \
 - verify feature construction (`maze + pos`)
 - inspect class imbalance and loss setup
 - reduce task difficulty (smaller N, lower wall density)
+
+4. If validation cannot load checkpoint:
+
+- verify checkpoint path exists
+- verify model architecture matches checkpoint metadata (`n`)
+- rerun train script with the same project code version
 
 ## Definition of Done
 

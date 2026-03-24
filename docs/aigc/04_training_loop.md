@@ -4,15 +4,19 @@
 
 Train a policy model with pluggable architecture.
 
-## Baseline Model (MLP)
+## Baseline Model (CNN)
 
 Input features:
 
-- Flattened maze: `N*N`
-- Position encoding: `x`, `y` (or normalized x/N, y/N)
+- Maze tensor: `[B, N, N]`
+- Position encoding: `x`, `y` (normalized and fused before final head)
 
-Total input dim = `N*N + 2`
-Output dim = 4 action logits
+Model flow:
+
+- Conv encoder over maze map
+- Global pooling
+- Concatenate pooled map feature with normalized position
+- MLP head outputs 4 action logits
 
 ## Model Contract
 
@@ -56,11 +60,19 @@ def train_policy(
 
 ## Script Entry
 
-Create script:
+Create scripts:
 
 - `scripts/train_policy.py`
+- `scripts/validate_policy.py`
 - Parse args: `--n --num-mazes --epochs --batch-size --lr --seed --device`
-- Print final metrics and checkpoint path
+- Train script prints final metrics and checkpoint path
+- Validate script loads checkpoint and reports loss/acc on val/test split
+
+Validation script core args:
+
+- `--checkpoint`
+- `--split {val,test}`
+- `--n --num-mazes --wall-prob --batch-size --seed --device`
 
 ## Smoke Validation Target
 
@@ -72,3 +84,4 @@ Create script:
 - Weighted CE loss for class imbalance
 - Early stopping
 - Learning rate scheduler
+- Add CNN depth/width presets for larger maze sizes
