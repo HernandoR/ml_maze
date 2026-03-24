@@ -3,10 +3,10 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
+from typing import Any, Callable
 
-from loguru import logger
 import torch
+from loguru import logger
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
@@ -30,8 +30,10 @@ class MazePolicyTorchDataset(Dataset[tuple[torch.Tensor, torch.Tensor, torch.Ten
     def __len__(self) -> int:
         return len(self.samples)
 
-    def __getitem__(self, idx: int) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        sample = self.samples[idx]
+    def __getitem__(
+        self, index: Any
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        sample = self.samples[index]
         maze = sample.maze.to(torch.float32)
         pos = torch.tensor(sample.pos, dtype=torch.float32)
         label = torch.tensor(sample.label, dtype=torch.long)

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from heapq import heappop, heappush
 from math import inf
+
 import torch
 
 from ml_maze.common import ACTION_TO_DELTA, Grid

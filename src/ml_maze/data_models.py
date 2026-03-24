@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import torch
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -8,7 +9,6 @@ from pydantic import (
     field_validator,
     model_validator,
 )
-import torch
 
 from ml_maze.common import Grid
 

@@ -8,6 +8,8 @@
     ".github/python-code-style-instructions.md": true
   },
   "chat.tools.terminal.autoApprove": {
-    "uv": true
+    "uv": true,
+    "just": true,
+    "uvx": true
   }
 }

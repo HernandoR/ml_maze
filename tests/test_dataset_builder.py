@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+
 import torch
 
 from ml_maze.dataset_builder import (
