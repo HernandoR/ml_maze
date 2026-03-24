@@ -55,6 +55,29 @@ class DownUpLoopModel(nn.Module):
         return logits
 
 
+class RightPreferredFallbackModel(nn.Module):
+    def __init__(self, n: int) -> None:
+        super().__init__()
+        self.n = n
+
+    def forward(
+        self, maze_tensor: torch.Tensor, pos_tensor: torch.Tensor
+    ) -> torch.Tensor:
+        b = pos_tensor.shape[0]
+        logits = torch.full(
+            (b, 4), -10.0, dtype=torch.float32, device=pos_tensor.device
+        )
+        for i in range(b):
+            y = int(pos_tensor[i, 1].item())
+            if y < self.n - 1:
+                logits[i, 3] = 10.0
+                logits[i, 1] = 9.0
+            else:
+                logits[i, 1] = 10.0
+                logits[i, 3] = 9.0
+        return logits
+
+
 def test_infer_reaches_goal_on_open_grid() -> None:
     grid = torch.zeros((4, 4), dtype=torch.int64)
     result = infer_trajectory(RightThenDownModel(n=4), grid)
@@ -67,10 +90,20 @@ def test_infer_reaches_goal_on_open_grid() -> None:
 def test_infer_blocked_by_wall() -> None:
     grid = torch.zeros((4, 4), dtype=torch.int64)
     grid[0, 1] = 1
+    grid[1, 0] = 1
     result = infer_trajectory(AlwaysRightModel(), grid)
 
     assert result.status == "blocked"
     assert result.trajectory == [(0, 0)]
+
+
+def test_infer_falls_back_to_next_valid_action() -> None:
+    grid = torch.zeros((4, 4), dtype=torch.int64)
+    grid[0, 1] = 1
+    result = infer_trajectory(RightPreferredFallbackModel(n=4), grid)
+
+    assert result.status == "reached_goal"
+    assert result.trajectory[:2] == [(0, 0), (1, 0)]
 
 
 def test_infer_detects_loop() -> None:
