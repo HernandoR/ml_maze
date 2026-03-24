@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-Grid = list[list[int]]
+import torch
+
+Grid = torch.Tensor
 
 # Action ids: 0=UP, 1=DOWN, 2=LEFT, 3=RIGHT
 ACTION_TO_DELTA: dict[int, tuple[int, int]] = {

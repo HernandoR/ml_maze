@@ -1,8 +1,8 @@
 from __future__ import annotations
 
+import random
 from collections import deque
 from pathlib import Path
-import random
 
 from ml_maze.common import ACTION_TO_DELTA, Grid
 from ml_maze.data_models import DataSample, MazeDataset, SampleMeta
@@ -11,11 +11,11 @@ from ml_maze.solver_dijkstra import next_step_by_dijkstra
 
 
 def _distance_to_goal(grid: Grid) -> list[list[int]]:
-    n = len(grid)
+    n = int(grid.shape[0])
     dist = [[-1 for _ in range(n)] for _ in range(n)]
     goal = (n - 1, n - 1)
 
-    if grid[goal[0]][goal[1]] != 0:
+    if int(grid[goal[0], goal[1]].item()) != 0:
         return dist
 
     queue: deque[tuple[int, int]] = deque([goal])
@@ -27,7 +27,7 @@ def _distance_to_goal(grid: Grid) -> list[list[int]]:
             nx, ny = x + dx, y + dy
             if not in_bounds(nx, ny, n):
                 continue
-            if grid[nx][ny] != 0 or dist[nx][ny] != -1:
+            if int(grid[nx, ny].item()) != 0 or dist[nx][ny] != -1:
                 continue
             dist[nx][ny] = dist[x][y] + 1
             queue.append((nx, ny))
@@ -56,7 +56,7 @@ def build_dataset(
         step_idx = 0
         for x in range(n):
             for y in range(n):
-                if grid[x][y] != 0:
+                if int(grid[x, y].item()) != 0:
                     continue
                 if dist[x][y] <= 0:
                     # Skip goal itself (dist==0) and unreachable cells (dist==-1).
@@ -69,7 +69,7 @@ def build_dataset(
                 action, _ = next_step
                 samples.append(
                     DataSample(
-                        maze=[row[:] for row in grid],
+                        maze=grid.clone(),
                         pos=(x, y),
                         label=action,
                         meta=SampleMeta(
@@ -131,8 +131,11 @@ def class_distribution(dataset: MazeDataset) -> dict[int, int]:
 
 def visualize(sample: DataSample, output_path: Path) -> None:
     """Render one sample into a plain-text grid visualization."""
-    n = len(sample.maze)
-    grid_chars = [["#" if c == 1 else "." for c in row] for row in sample.maze]
+    n = int(sample.maze.shape[0])
+    grid_chars = [
+        ["#" if int(sample.maze[x, y].item()) == 1 else "." for y in range(n)]
+        for x in range(n)
+    ]
 
     sx, sy = 0, 0
     gx, gy = n - 1, n - 1

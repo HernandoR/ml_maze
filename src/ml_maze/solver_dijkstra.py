@@ -2,25 +2,29 @@ from __future__ import annotations
 
 from heapq import heappop, heappush
 from math import inf
+import torch
 
 from ml_maze.common import ACTION_TO_DELTA, Grid
 from ml_maze.maze_generator import in_bounds
 
 
 def _validate_grid(grid: Grid) -> int:
-    if not grid:
-        raise ValueError("grid must be non-empty")
+    if not isinstance(grid, torch.Tensor):
+        raise ValueError("grid must be a torch.Tensor")
+    if grid.ndim != 2:
+        raise ValueError("grid must be 2D")
 
-    n = len(grid)
-    if any(len(row) != n for row in grid):
+    n = int(grid.shape[0])
+    m = int(grid.shape[1])
+    if n == 0:
+        raise ValueError("grid must be non-empty")
+    if m != n:
         raise ValueError("grid must be square")
 
-    for row in grid:
-        for cell in row:
-            if cell not in (0, 1):
-                raise ValueError("grid values must be 0 or 1")
+    if not torch.all((grid == 0) | (grid == 1)).item():
+        raise ValueError("grid values must be 0 or 1")
 
-    if grid[n - 1][n - 1] != 0:
+    if int(grid[n - 1, n - 1].item()) != 0:
         raise ValueError("goal cell must be free (0)")
 
     return n
@@ -48,7 +52,7 @@ def _dijkstra_dist_to_goal(grid: Grid) -> list[list[float]]:
 
         for dx, dy in ACTION_TO_DELTA.values():
             nx, ny = x + dx, y + dy
-            if not in_bounds(nx, ny, n) or grid[nx][ny] != 0:
+            if not in_bounds(nx, ny, n) or int(grid[nx, ny].item()) != 0:
                 continue
 
             nd = d + 1.0
@@ -82,7 +86,7 @@ def next_step_by_dijkstra(
     if pos == goal:
         return None
 
-    if grid[x][y] != 0:
+    if int(grid[x, y].item()) != 0:
         return None
 
     dist = _dijkstra_dist_to_goal(grid)
@@ -96,7 +100,7 @@ def next_step_by_dijkstra(
     for action in tie_break:
         dx, dy = ACTION_TO_DELTA[action]
         nx, ny = x + dx, y + dy
-        if not in_bounds(nx, ny, n) or grid[nx][ny] != 0:
+        if not in_bounds(nx, ny, n) or int(grid[nx, ny].item()) != 0:
             continue
 
         total_dist = 1.0 + dist[nx][ny]

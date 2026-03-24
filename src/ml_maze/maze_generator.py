@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections import deque
 import random
 from typing import Optional
+import torch
 
 from ml_maze.common import Grid
 
@@ -20,11 +21,14 @@ def neighbors4(x: int, y: int, n: int) -> list[tuple[int, int]]:
 
 def is_reachable_start_to_goal(grid: Grid) -> bool:
     """Return True if there is a path from (0,0) to (n-1,n-1)."""
-    n = len(grid)
-    if n == 0 or any(len(row) != n for row in grid):
+    if grid.ndim != 2:
         return False
 
-    if grid[0][0] != 0 or grid[n - 1][n - 1] != 0:
+    n = int(grid.shape[0])
+    if n == 0 or int(grid.shape[1]) != n:
+        return False
+
+    if int(grid[0, 0].item()) != 0 or int(grid[n - 1, n - 1].item()) != 0:
         return False
 
     queue: deque[tuple[int, int]] = deque([(0, 0)])
@@ -36,7 +40,7 @@ def is_reachable_start_to_goal(grid: Grid) -> bool:
             return True
 
         for nx, ny in neighbors4(x, y, n):
-            if (nx, ny) not in visited and grid[nx][ny] == 0:
+            if (nx, ny) not in visited and int(grid[nx, ny].item()) == 0:
                 visited.add((nx, ny))
                 queue.append((nx, ny))
 
@@ -60,13 +64,14 @@ def generate_maze(
     rng = random.Random(seed)
 
     for _ in range(max_retry):
-        grid: Grid = [
+        data = [
             [1 if rng.random() < wall_prob else 0 for _ in range(n)] for _ in range(n)
         ]
+        grid = torch.tensor(data, dtype=torch.int64)
 
         # Always keep start and goal open.
-        grid[0][0] = 0
-        grid[n - 1][n - 1] = 0
+        grid[0, 0] = 0
+        grid[n - 1, n - 1] = 0
 
         if is_reachable_start_to_goal(grid):
             return grid

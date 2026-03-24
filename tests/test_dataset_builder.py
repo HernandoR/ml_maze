@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import torch
 
 from ml_maze.dataset_builder import (
     build_dataset,
@@ -21,7 +22,7 @@ def test_build_dataset_reproducible_for_fixed_seed() -> None:
     dataset_a = build_dataset(num_mazes=5, n=7, wall_prob=0.25, seed=123)
     dataset_b = build_dataset(num_mazes=5, n=7, wall_prob=0.25, seed=123)
 
-    assert dataset_a.model_dump() == dataset_b.model_dump()
+    assert dataset_a.model_dump_json() == dataset_b.model_dump_json()
 
 
 def test_all_labels_and_positions_are_valid() -> None:
@@ -30,7 +31,8 @@ def test_all_labels_and_positions_are_valid() -> None:
     for sample in dataset.samples:
         x, y = sample.pos
         assert 0 <= sample.label <= 3
-        assert sample.maze[x][y] == 0
+        assert int(sample.maze[x, y].item()) == 0
+        assert isinstance(sample.maze, torch.Tensor)
 
 
 def test_split_by_maze_has_no_leakage() -> None:
