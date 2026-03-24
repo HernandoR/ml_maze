@@ -117,20 +117,27 @@ def infer_trajectory(
         for _ in range(limit):
             pos_tensor = torch.tensor([current], dtype=torch.float32, device=dev)
             logits = model(maze_batch, pos_tensor)
-            action = int(torch.argmax(logits, dim=1).item())
+            ranked_actions = torch.argsort(logits[0], descending=True).tolist()
 
-            if action not in ACTION_TO_DELTA:
-                raise ValueError(f"invalid action predicted by model: {action}")
+            next_pos: tuple[int, int] | None = None
+            for action in ranked_actions:
+                if action not in ACTION_TO_DELTA:
+                    continue
 
-            dx, dy = ACTION_TO_DELTA[action]
-            nx, ny = current[0] + dx, current[1] + dy
+                dx, dy = ACTION_TO_DELTA[action]
+                nx, ny = current[0] + dx, current[1] + dy
 
-            if not (0 <= nx < n and 0 <= ny < n):
+                if not (0 <= nx < n and 0 <= ny < n):
+                    continue
+                if int(grid[nx, ny].item()) == 1:
+                    continue
+
+                next_pos = (nx, ny)
+                break
+
+            if next_pos is None:
                 return InferenceResult(trajectory=trajectory, status="blocked")
-            if int(grid[nx, ny].item()) == 1:
-                return InferenceResult(trajectory=trajectory, status="blocked")
 
-            next_pos = (nx, ny)
             trajectory.append(next_pos)
 
             if next_pos == goal:
