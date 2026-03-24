@@ -109,7 +109,7 @@ def train_policy(
 
     n = _infer_n(train_ds)
     if model_factory is None:
-        model = CNNPolicy(n=n)
+        model = CNNPolicy(n=n, hidden_dim=1024, channels=64)
     else:
         model = model_factory(n)
 
