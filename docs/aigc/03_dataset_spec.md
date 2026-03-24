@@ -6,15 +6,26 @@ Build supervised samples using the maze generator + Dijkstra policy.
 
 ## Sample Schema
 
-```text
-maze: [N, N] int (0 free / 1 wall)
-pos: [2] int (x, y)
-label: int (0..3)
-meta:
+```python
+from pydantic import BaseModel, Field
+
+
+class SampleMeta(BaseModel):
   seed: int
   maze_id: int
   step_idx: int
   dist_to_goal: int
+
+
+class DataSample(BaseModel):
+  maze: list[list[int]]
+  pos: tuple[int, int]
+  label: int = Field(ge=0, le=3)
+  meta: SampleMeta
+
+
+class MazeDataset(BaseModel):
+  samples: list[DataSample]
 ```
 
 ## Data Building Strategy
@@ -48,14 +59,28 @@ def build_dataset(
     n: int,
     wall_prob: float,
     seed: int | None = None,
-) -> list[dict]:
+) -> MazeDataset:
     ...
 ```
 
+## visualization
+
+visualize a datasample through vis api
+
+```python
+def visualize(
+    sample:DataSample,
+    output_path: Path
+): ...
+
+```
+
+add a sample of build a 10 sampled dataset, output a new build dataset in output/dataset_sample.
+
 ## Validation Checks
 
-- Every sample has valid shape/types
-- `label` is within [0..3]
+- Every sample is validated through `DataSample`
+- `label` is constrained by Pydantic (`0 <= label <= 3`)
 - `pos` is free in corresponding maze
 - Reproducible when seed is fixed
 

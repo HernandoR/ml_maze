@@ -4,7 +4,7 @@ from collections import deque
 import random
 from typing import Optional
 
-Grid = list[list[int]]
+from ml_maze.common import Grid
 
 
 def in_bounds(x: int, y: int, n: int) -> bool:
