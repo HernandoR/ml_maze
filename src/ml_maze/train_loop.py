@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
+from loguru import logger
 import torch
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
@@ -113,6 +114,18 @@ def train_policy(
     dev = torch.device(device)
     model = model.to(dev)
 
+    logger.info(
+        "Start training: model={}, n={}, train_samples={}, val_samples={}, epochs={}, batch_size={}, lr={}, device={}",
+        model.__class__.__name__,
+        n,
+        len(train_ds.samples),
+        len(val_ds.samples),
+        epochs,
+        batch_size,
+        lr,
+        dev,
+    )
+
     train_loader = DataLoader(
         MazePolicyTorchDataset(train_ds),
         batch_size=batch_size,
@@ -167,6 +180,16 @@ def train_policy(
             }
         )
 
+        logger.info(
+            "Epoch {}/{} | train_loss={:.4f} train_acc={:.4f} val_loss={:.4f} val_acc={:.4f}",
+            epoch,
+            epochs,
+            train_loss,
+            train_acc,
+            val_loss,
+            val_acc,
+        )
+
         if val_acc > best_val_acc:
             best_val_acc = val_acc
             torch.save(
@@ -178,6 +201,18 @@ def train_policy(
                 },
                 checkpoint_path,
             )
+            logger.info(
+                "New best checkpoint saved: path={}, epoch={}, val_acc={:.4f}",
+                checkpoint_path,
+                epoch,
+                val_acc,
+            )
+
+    logger.info(
+        "Training completed: best_val_acc={:.4f}, checkpoint={}",
+        best_val_acc,
+        checkpoint_path,
+    )
 
     return TrainResult(
         checkpoint_path=checkpoint_path,
