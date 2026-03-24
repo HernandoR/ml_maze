@@ -25,7 +25,7 @@ class PolicyModel(nn.Module):
 ## Train Loop Steps
 
 1. Build DataLoader for train/val.
-2. Instantiate model (default MLP, support custom model factory).
+2. Instantiate model (default CNN, support custom model factory).
 3. Loss: `CrossEntropyLoss`.
 4. Optimizer: `Adam`.
 5. Epoch loop:
